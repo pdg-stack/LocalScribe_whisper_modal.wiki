@@ -1,12 +1,15 @@
-# PRD — LocalScribe_whisper_modal
-
-## 1. Overview
+# LocalScribe_whisper_modal — Product Requirements
 
 A locally-hosted web app that scans a folder (recursively) for audio/video
 files, lets the user pick which ones to transcribe with an open-source
 Whisper model, and runs the transcription either on the user's own machine
 (CPU) or on Modal.com GPUs. Output transcripts are written next to the
 source files in the user's chosen formats.
+
+See the [README](https://github.com/pdg-stack/LocalScribe_whisper_modal#readme)
+for setup and usage. This page is the product requirements reference.
+
+## 1. Overview
 
 **Problem:** transcribing a batch of local media files today means manually
 running ffmpeg and a Whisper CLI per file, tracking costs/time by hand, and
@@ -58,8 +61,8 @@ only), streaming/live audio.
   (left of a **tri-state checkbox** that selects/deselects all files of
   that type). Expanding lists individual files with their path relative to
   the scanned folder, duration, and size, each with its own checkbox.
-- A live summary line below the table: "Selected: N files — ⟨size⟩,
-  ⟨duration⟩".
+- A live summary line below the table: "Selected: N files — size,
+  duration".
 
 ### 4.3 Options
 - Whisper model: `tiny`, `base`, `small`, `medium`, `large-v3`,
@@ -124,28 +127,36 @@ file.
   translation, live/streaming transcription, engines other than
   faster-whisper.
 
-## 7. Open questions / risks
+## 7. Known risks
+
 - `ctranslate2`/`faster-whisper` wheel availability on very recent Python
   versions (mitigated by pinning the project venv to Python 3.12 via
   `uv`).
 - Modal.com GPU pricing changes over time — the in-app rate table is
   labeled "approximate, verify at modal.com/pricing".
+- Modal.com's GPU containers need cuBLAS/cuDNN available via the base
+  image (NVIDIA's official `nvidia/cuda` image) rather than pip-installed
+  CUDA libraries on a bare `debian_slim` image — see
+  [PR #3](https://github.com/pdg-stack/LocalScribe_whisper_modal/pull/3)
+  for the full debugging story if this ever needs revisiting.
 
-## 8. Delivery plan
+## 8. Delivery status
 
-Six phases, each ending in a local git commit (after a secret/PII sweep),
-tracked in Linear as project **LocalScribe_whisper_modal**
-(1 phase = 1 milestone, since Linear Cycles can't be created via the
-available API — milestones are the closest creatable "sprint" analog):
+All six phases shipped, each on its own branch, merged via PR, tracked in
+Linear project **LocalScribe_whisper_modal** (milestones stand in for
+sprints, since Linear Cycles aren't creatable via the available API):
 
-1. Frontend Prototype (mock data) — PDG-5..PDG-10
-2. Backend Foundation & Folder Scan — PDG-11..PDG-15
-3. Local Transcription Pipeline — PDG-16..PDG-22
-4. Modal.com GPU Execution — PDG-23..PDG-26
-5. Preferences, Diagnostics & Logging Polish — PDG-27..PDG-30
+1. Frontend Prototype (mock data) — PDG-5..PDG-10, PDG-35
+2. Backend Foundation & Folder Scan — PDG-11..PDG-15 —
+   [PR #1](https://github.com/pdg-stack/LocalScribe_whisper_modal/pull/1)
+3. Local Transcription Pipeline — PDG-16..PDG-22 —
+   [PR #2](https://github.com/pdg-stack/LocalScribe_whisper_modal/pull/2)
+4. Modal.com GPU Execution — PDG-23..PDG-26 —
+   [PR #3](https://github.com/pdg-stack/LocalScribe_whisper_modal/pull/3)
+5. Preferences, Diagnostics & Logging Polish — PDG-27..PDG-30 —
+   [PR #4](https://github.com/pdg-stack/LocalScribe_whisper_modal/pull/4)
 6. Packaging, Docs & QA — PDG-31..PDG-34
 
-Full architecture, API surface, and rationale for each design decision
-live in the engineering plan (see project history / Linear project
-description); this PRD tracks the product-level requirements those
-decisions satisfy.
+Every phase from Phase 2 onward was verified against real execution (real
+ffmpeg, real faster-whisper inference, and — for Phase 4 — a real live
+Modal.com GPU run), not just mocks or code review.
